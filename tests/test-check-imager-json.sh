@@ -64,6 +64,13 @@ wrong() {
 
 isnt "stops when the links point at another release" "$CHECK" "$W/good.json" --tag v2.0.27
 isnt "stops on a tag that is not a release tag" "$CHECK" "$W/good.json" --tag latest
+
+# a beta or alpha release has the list too, but only the release step accepts its tag
+sed 's#/v2\.0\.26/#/beta-2026-12-18/#' "$W/good.json" > "$W/beta.json"
+is "a beta tag passes with --allow-prerelease" "$CHECK" "$W/beta.json" --tag beta-2026-12-18 --allow-prerelease
+isnt "stops on a beta tag without --allow-prerelease" "$CHECK" "$W/beta.json" --tag beta-2026-12-18
+isnt "stops when beta links point at another release" "$CHECK" "$W/beta.json" --tag beta-2026-12-19 --allow-prerelease
+isnt "stops on another tag with --allow-prerelease" "$CHECK" "$W/good.json" --tag latest --allow-prerelease
 wrong "one image is missing and two are expected" 'del(.os_list[0])' --entries 2
 wrong "the list is empty" '.os_list = []'
 wrong "the top level has another field" '. + {"extra": 1}'

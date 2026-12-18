@@ -10,7 +10,10 @@ Imager user. This script stops (exit code 1) unless:
   - (with --entries) the file has that many images in it.
 
 Usage:
-  check-imager-json.py rpi-image-repo.json --tag v1.2.3 [--entries 2] [--assets assets.json]
+  check-imager-json.py rpi-image-repo.json --tag v1.2.3 [--entries 2] [--assets assets.json] [--allow-prerelease]
+
+--allow-prerelease also accepts a dated beta or alpha tag (beta-2026-12-18). Those releases carry
+the file too, but it never goes to homebridge.io, so the check before that does not use the option.
 
 assets.json is the output of: gh release view <tag> --json assets
 """
@@ -43,6 +46,7 @@ DEVICES = {"pi5-64bit", "pi4-64bit", "pi3-64bit", "pi5-32bit", "pi4-32bit", "pi3
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TAG = re.compile(r"^v\d+\.\d+\.\d+$")
+PRERELEASE_TAG = re.compile(r"^(beta|alpha)-\d{4}-\d{2}-\d{2}$")
 
 
 def check(data, tag, entries=None, assets=None):
@@ -134,9 +138,10 @@ def main():
     parser.add_argument("--tag", required=True, help="the release tag the links must point at, for example v1.2.3")
     parser.add_argument("--entries", type=int, help="how many images the file must hold")
     parser.add_argument("--assets", help="output of: gh release view <tag> --json assets")
+    parser.add_argument("--allow-prerelease", action="store_true", help="also accept a dated beta or alpha tag")
     args = parser.parse_args()
 
-    if not TAG.match(args.tag):
+    if not TAG.match(args.tag) and not (args.allow_prerelease and PRERELEASE_TAG.match(args.tag)):
         print(f"check-imager-json: not a release tag: {args.tag}", file=sys.stderr)
         return 1
 
