@@ -96,6 +96,16 @@ breaks "the homebridge user is in the sudo group" 'printf "sudo:x:27:pi,homebrid
 breaks "the sudo rule file can be read by everyone" 'chmod 644 etc/sudoers.d/010_homebridge-nopasswd'
 breaks "/etc/hb-release does not hold the release tag" 'echo Homebridge-trixie-64bit > etc/hb-release'
 breaks "the apt package is another version" 'sed -i "s/^Version: 2.0.26/Version: 2.0.25/" var/lib/dpkg/status'
+
+# beta and alpha: npm says 2.0.30-beta.20261217, apt installs 2.0.30~beta.20261217
+good_image "$R"
+sed -i "s/^Version: 2.0.26/Version: 2.0.30~beta.20261217/" "$R/var/lib/dpkg/status"
+BETA_ARGS=("${ARGS[@]}")
+BETA_ARGS[5]=2.0.30-beta.20261217
+"$CHECK" "$R" "${BETA_ARGS[@]}" > "$W/out" 2>&1
+same "a beta image passes with the npm version given" "$?" "0"
+sed -i "s/^Version: 2.0.30~beta.20261217/Version: 2.0.30~beta.20261216/" "$R/var/lib/dpkg/status"
+isnt "a beta image fails when apt has another beta" "$CHECK" "$R" "${BETA_ARGS[@]}"
 breaks "wifi-connect is another version" 'echo "{\"version\":\"4.2.1\"}" > opt/wifi-connect/lib/node_modules/@homebridge/wifi-connect/package.json'
 breaks "wifi-connect has no Node.js of its own" 'rm opt/wifi-connect/bin/node'
 breaks "the wifi-connect service uses /opt/homebridge" 'sed -i "s#^ExecStart=.*#ExecStart=/opt/homebridge/bin/node main.js#" etc/systemd/system/wifi-connect.service'
