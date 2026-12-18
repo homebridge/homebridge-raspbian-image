@@ -16,6 +16,10 @@
         {
           "name": "ffmpeg-for-homebridge",
           "tag": "latest"
+        },
+        {
+          "name": "@homebridge/wifi-connect",
+          "tag": "latest"
         }
       ]
     }
