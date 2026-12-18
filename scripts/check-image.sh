@@ -110,6 +110,9 @@ check "the homebridge user exists" grep -q '^homebridge:' "$ROOT/etc/passwd"
 check "the homebridge user is not in the sudo group" bash -c "! grep -E '^sudo:' '$ROOT/etc/group' | cut -d: -f4 | tr ',' '\n' | grep -qx homebridge"
 check "the sudo rule for shutdown and reboot is in place, readable by root only" has_mode "$ROOT/etc/sudoers.d/010_homebridge-nopasswd" 440
 if [ -n "$APT_PKG" ]; then
+  # --apt-pkg is the npm version (2.0.30-beta.20261217); apt names the same package 2.0.30~beta.20261217,
+  # as stage3_homebridge/01-homebridge/00-run.sh installs it. A stable version has no "-" and stays as it is.
+  APT_PKG="$(printf '%s' "$APT_PKG" | sed 's/-/~/')"
   check "the homebridge apt package is version ${APT_PKG}" bash -c "awk '/^Package: homebridge\$/ { found = 1 } found && /^Version: / { print \$2; exit }' '$ROOT/var/lib/dpkg/status' | grep -qxF '$APT_PKG'"
 fi
 
