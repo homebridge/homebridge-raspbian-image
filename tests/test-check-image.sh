@@ -96,6 +96,7 @@ breaks "the homebridge user is in the sudo group" 'printf "sudo:x:27:pi,homebrid
 breaks "the sudo rule file can be read by everyone" 'chmod 644 etc/sudoers.d/010_homebridge-nopasswd'
 breaks "/etc/hb-release does not hold the release tag" 'echo Homebridge-trixie-64bit > etc/hb-release'
 breaks "the apt package is another version" 'sed -i "s/^Version: 2.0.26/Version: 2.0.25/" var/lib/dpkg/status'
+breaks "the homebridge package is still on hold" 'sed -i "s/^Status: install ok installed/Status: hold ok installed/" var/lib/dpkg/status'
 
 # beta and alpha: npm says 2.0.30-beta.20261217, apt installs 2.0.30~beta.20261217
 good_image "$R"

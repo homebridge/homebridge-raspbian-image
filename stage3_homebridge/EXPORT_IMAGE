@@ -1,1 +1,6 @@
 IMG_SUFFIX=""
+
+# pi-gen reads this file with "source", right before it makes the image. The first thing it does
+# then is update every package (export-image/02-set-sources/01-run.sh). Homebridge is on hold
+# during that update. This adds the step after it, which takes the hold off again.
+install -m 755 "${EXPORT_DIR}/unhold-homebridge.sh" "${STAGE_DIR}/02-set-sources/02-run.sh"

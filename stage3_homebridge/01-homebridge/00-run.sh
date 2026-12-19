@@ -69,6 +69,11 @@ echo "deb [signed-by=/usr/share/keyrings/homebridge.gpg] https://repo.homebridge
 apt-get update < /dev/null
 apt-get install -y homebridge=${APT_PKG_VERSION} < /dev/null
 
+# pi-gen updates every package once more while it makes the image. A Homebridge package released
+# during the build would then replace this one, and the image has no room for that update.
+# The hold is taken off again right after pi-gen's update (see ../EXPORT_IMAGE).
+apt-mark hold homebridge < /dev/null
+
 mkdir -p /etc/systemd/system/homebridge.service.d
 echo "[Service]" > /etc/systemd/system/homebridge.service.d/override.conf
 echo "Environment=\"UIX_CAN_SHUTDOWN_RESTART_HOST=1\"" >> /etc/systemd/system/homebridge.service.d/override.conf

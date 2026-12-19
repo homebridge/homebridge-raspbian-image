@@ -76,6 +76,7 @@ fake curl 'while [ $# -gt 1 ]; do [ "$1" = "-o" ] && echo "KEY" > "$2"; shift; d
 echo "ACAA60814A7524504F07DE07DF5B0FE88C8F5D92" > "$W/fingerprint"
 fake gpg "case \"\$*\" in *--show-keys*) echo \"pub:-:4096:1:DF5B0FE88C8F5D92:\"; echo \"fpr:::::::::\$(cat $W/fingerprint):\" ;; *) cat ;; esac"
 fake apt-get 'cat > /dev/null'
+fake apt-mark 'cat > /dev/null'
 sed -E "s#(^|[[:space:]=\">\[])/(etc|root|home|usr|tmp|var|opt)/#\\1$W/rootfs/\\2/#g" "$W/chroot-script" > "$W/chroot-script.moved"
 mkdir -p "$W/rootfs/etc/apt/sources.list.d" "$W/rootfs/usr/share/keyrings" "$W/rootfs/root" "$W/rootfs/var/lib/homebridge"
 touch "$W/rootfs/home/pi/.bashrc" "$W/rootfs/etc/nsswitch.conf"
@@ -84,6 +85,7 @@ rm -f "${W:?}/calls.log"
 ( cd "$W" && PATH="$W/bin:$PATH" bash -e < "$W/chroot-script.moved" ) > "$W/chroot.log" 2>&1
 same "the lines for inside the image run to the end" "$?" "0"
 has "apt-get install does not ask (-y)" "$W/calls.log" "apt-get install -y homebridge=2.0.26"
+has "Homebridge is put on hold, so pi-gen's last update can not swap it for a newer version" "$W/calls.log" "apt-mark hold homebridge"
 has "the lines after apt-get still run (the last line turns on the first boot service)" "$W/calls.log" "systemctl enable first-boot-homebridge"
 is "the service settings file is written after apt-get" grep -q 'UIX_CAN_SHUTDOWN_RESTART_HOST=1' "$W/rootfs/etc/systemd/system/homebridge.service.d/override.conf"
 
