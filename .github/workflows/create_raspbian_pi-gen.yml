@@ -206,7 +206,7 @@ jobs:
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       # This action runs a privileged container, so it is named by its commit, not by a tag that can move.
-      - uses: usimd/pi-gen-action@cec66cba86bdcd23984e6a79ea4e9251d90bc798 # v1.11.0
+      - uses: usimd/pi-gen-action@563dc176d42d631b9c36d0e5bf00c90f23e99bc5 # v2.0.1
         id: build
         with:
           # Only the inputs that shape the image are set here. Everything else uses the action's
