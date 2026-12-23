@@ -185,7 +185,7 @@ jobs:
             arch: arm64
             devices: '["pi5-64bit", "pi4-64bit", "pi3-64bit"]'
             recommended: "Recommended"
-            runs-on: ubuntu-24.04-arm
+            runs-on: ubuntu-26.04-arm
 
           - pi-gen-version: master
             release: trixie
