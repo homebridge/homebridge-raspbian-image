@@ -1,5 +1,6 @@
-# actionlint 1.7.12 (the newest release, 2026-12-22) does not know GitHub's ubuntu-26.04 runner yet.
+# actionlint 1.7.12 (the newest release, 2026-12-22) does not know GitHub's ubuntu-26.04 runners yet.
 # Remove this file when it does.
 self-hosted-runner:
   labels:
     - ubuntu-26.04
+    - ubuntu-26.04-arm
