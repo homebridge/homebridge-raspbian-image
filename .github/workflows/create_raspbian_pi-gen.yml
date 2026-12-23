@@ -193,17 +193,13 @@ jobs:
             arch: armhf
             devices: '["pi5-32bit", "pi4-32bit", "pi3-32bit", "pi2-32bit"]'
             recommended: "Not Recommended, support will be ending Spring 2027"
-            runs-on: ubuntu-22.04
+            # An x64 machine: pi-gen-action (v2 or newer) sets up the ARM emulation itself.
+            runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      # Only needed for 32bit build on x86_64 runner
-      - name: Set up QEMU
-        if: matrix.name == '32bit'
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       # This action runs a privileged container, so it is named by its commit, not by a tag that can move.
       - uses: usimd/pi-gen-action@563dc176d42d631b9c36d0e5bf00c90f23e99bc5 # v2.0.1
