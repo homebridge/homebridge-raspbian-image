@@ -6,6 +6,6 @@
   "dependencies": {
     "@homebridge/homebridge-apt-pkg": "2.0.31",
     "@homebridge/wifi-connect": "4.2.2",
-    "ffmpeg-for-homebridge": "2.2.2"
+    "ffmpeg-for-homebridge": "2.2.3"
   }
 }
