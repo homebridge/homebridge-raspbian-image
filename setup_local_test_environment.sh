@@ -47,6 +47,10 @@ cp -r config stable stage3_homebridge ./pi-gen
 # the versions the image is built from: one NAME=value per line, no spaces in the values
 # shellcheck disable=SC2046
 export $(./scripts/package-versions.sh stable)
+# the 32-bit image has its own ffmpeg version (see scripts/package-versions.sh)
+if [ "$BITS" = "32bit" ]; then
+  FFMPEG_FOR_HOMEBRIDGE_VERSION="$FFMPEG_FOR_HOMEBRIDGE_VERSION_32BIT"
+fi
 FFMPEG_SHA256="$(./scripts/ffmpeg-checksum.sh "$FFMPEG_FOR_HOMEBRIDGE_VERSION" "$FFMPEG_ARCH")"
 RELEASE_STREAM="stable"
 HB_IMAGE_VERSION="local-test-$(date +%Y%m%d)"

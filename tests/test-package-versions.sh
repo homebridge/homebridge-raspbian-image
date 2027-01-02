@@ -9,7 +9,17 @@ SCRIPT="$REPO/scripts/package-versions.sh"
 out="$("$SCRIPT" stable)"
 is "prints the apt package version" grep -qE '^HOMEBRIDGE_APT_PKG_VERSION=[0-9]+\.[0-9]+\.[0-9]+' <<< "$out"
 is "prints the ffmpeg version with a leading v" grep -qE '^FFMPEG_FOR_HOMEBRIDGE_VERSION=v[0-9]+\.[0-9]+\.[0-9]+$' <<< "$out"
+is "prints the ffmpeg version of the 32-bit image" grep -qE '^FFMPEG_FOR_HOMEBRIDGE_VERSION_32BIT=v2\.[0-9]+\.[0-9]+$' <<< "$out"
 is "prints the wifi-connect version" grep -qE '^WIFI_CONNECT_VERSION=[0-9]+\.[0-9]+\.[0-9]+$' <<< "$out"
+
+# ffmpeg-for-homebridge 3 has no 32-bit file: the bot moves the 64-bit image on, never the 32-bit one
+jq '.dependencies["ffmpeg-for-homebridge"] = "3.0.0"' "$REPO/stable/package.json" > "$W/package.json"
+"$SCRIPT" "$W/package.json" > "$W/ffmpeg3.txt"
+has "the 64-bit image follows package.json to ffmpeg 3" "$W/ffmpeg3.txt" "FFMPEG_FOR_HOMEBRIDGE_VERSION=v3.0.0"
+has "the 32-bit image stays on ffmpeg 2" "$W/ffmpeg3.txt" "FFMPEG_FOR_HOMEBRIDGE_VERSION_32BIT=v2."
+WORKFLOW="$REPO/.github/workflows/create_raspbian_pi-gen.yml"
+has "the build workflow gives the 32-bit image its own ffmpeg version" "$WORKFLOW" "--env FFMPEG_FOR_HOMEBRIDGE_VERSION=\${{ matrix.arch == 'arm64' && needs.determine_package_versions.outputs.FFMPEG_FOR_HOMEBRIDGE_VERSION || needs.determine_package_versions.outputs.FFMPEG_FOR_HOMEBRIDGE_VERSION_32BIT }}"
+has "the 32-bit checksum is the one of that version" "$WORKFLOW" 'ffmpeg-checksum.sh "$FFMPEG_VERSION_32BIT" arm32v7'
 
 for bad in '^4.2.2' '~4.2.2' '*' 'latest' '4.2' '' '4.2.2 || 5' '>=4'; do
   jq --arg v "$bad" '.dependencies["@homebridge/wifi-connect"] = $v' "$REPO/stable/package.json" > "$W/package.json"
