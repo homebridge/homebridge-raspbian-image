@@ -6,7 +6,15 @@
 # The versions come from <stream>/package.json, which the dependency bot keeps up to date.
 # Every version must be one exact version. A range ("^1.2.3"), "*" or a tag ("latest") stops the
 # script, so a build can never take "whatever is newest today".
+#
+# ffmpeg is the one package with two versions. The 32-bit image runs Node.js 22, and
+# ffmpeg-for-homebridge 3.0.0 needs Node.js 24 and has no 32-bit ARM file. So the 32-bit image
+# stays on the version in FFMPEG_32BIT below, and the dependency bot only moves the 64-bit one.
+# Remove FFMPEG_32BIT when the 32-bit image is retired.
 set -euo pipefail
+
+# the last ffmpeg-for-homebridge release with a 32-bit ARM file
+FFMPEG_32BIT="2.2.3"
 
 SOURCE="${1:-stable}"
 
@@ -35,4 +43,5 @@ WIFI_CONNECT="$(exact_version "@homebridge/wifi-connect")"
 
 echo "HOMEBRIDGE_APT_PKG_VERSION=${APT_PKG}"
 echo "FFMPEG_FOR_HOMEBRIDGE_VERSION=v${FFMPEG}"
+echo "FFMPEG_FOR_HOMEBRIDGE_VERSION_32BIT=v${FFMPEG_32BIT}"
 echo "WIFI_CONNECT_VERSION=${WIFI_CONNECT}"

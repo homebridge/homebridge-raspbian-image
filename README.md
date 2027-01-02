@@ -77,7 +77,7 @@ https://github.com/homebridge/homebridge-raspbian-image/wiki
 | Path | What it is |
 | ---- | ---------- |
 | `stage3_homebridge/` | The build steps that turn Raspberry Pi OS Lite into the Homebridge image. [pi-gen](https://github.com/RPi-Distro/pi-gen) (the Raspberry Pi OS build tool) runs them after its own stages 0 to 2. |
-| `stable/package.json` | The exact versions the image is built from: the Homebridge apt package, ffmpeg and wifi-connect. The dependency bot keeps it up to date. |
+| `stable/package.json` | The exact versions the image is built from: the Homebridge apt package, ffmpeg and wifi-connect. The dependency bot keeps it up to date. The 32-bit image has its own fixed ffmpeg version, in `scripts/package-versions.sh`. |
 | `scripts/` | Helper scripts for the build and the release. Each one says what it does at its top. |
 | `tests/` | Tests for the scripts. See [tests/README.md](tests/README.md). |
 | `.github/workflows/` | The release workflows (below) and the pull request checks (`ci.yml`). |
